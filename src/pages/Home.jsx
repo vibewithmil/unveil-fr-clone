@@ -4,8 +4,8 @@ import * as THREE from 'three'
 import gsap from 'gsap'
 import { projects } from '../data/projects'
 
-// Build a looped list of ~22 cards to fill the cascade
-const CARD_COUNT = 22
+// Build a looped list of cards to fill the cascade
+const CARD_COUNT = 18
 const cardItems = Array.from({ length: CARD_COUNT }, (_, i) => projects[i % projects.length])
 
 export default function Home() {
@@ -26,7 +26,7 @@ export default function Home() {
     // Scene + camera
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(45, W / H, 0.1, 200)
-    camera.position.set(0, 0, 9)
+    camera.position.set(1.2, 1.6, 8)
 
     // Renderer – transparent bg so the #fafafa body shows through
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
@@ -42,8 +42,8 @@ export default function Home() {
     cardItems.forEach((project, i) => {
       const t = i / (CARD_COUNT - 1) // 0 → 1
 
-      // Geometry: 4:3 ish cards
-      const geo = new THREE.PlaneGeometry(3.0, 2.0)
+      // Cards fill and overflow the viewport — front ones are cut off at edges
+      const geo = new THREE.PlaneGeometry(5.0, 3.3)
 
       // Start with a warm gray until texture loads
       const mat = new THREE.MeshBasicMaterial({
@@ -55,19 +55,18 @@ export default function Home() {
 
       const mesh = new THREE.Mesh(geo, mat)
 
-      // Diagonal cascade: front-left-bottom → back-right-top
+      // Biased left-down so front cards bleed off bottom-left edge
       mesh.position.set(
-        THREE.MathUtils.lerp(-4.5, 5.0, t),   // left → right
-        THREE.MathUtils.lerp(-2.5, 2.8, t),   // bottom → top
-        THREE.MathUtils.lerp(3.5, -22, t)     // front → back (Z)
+        THREE.MathUtils.lerp(-9.0, 6.0, t),
+        THREE.MathUtils.lerp(-7.0, 5.5, t),
+        THREE.MathUtils.lerp(4.5, -14, t)
       )
 
-      // All cards share the same tilt — shows perspective face-on from viewer
-      mesh.rotation.y = -0.30
-      mesh.rotation.x = 0.10
+      mesh.rotation.y = -0.20
+      mesh.rotation.x = 0.06
 
       // Subtle drop shadow via a second slightly-offset black plane
-      const shadowGeo = new THREE.PlaneGeometry(3.05, 2.05)
+      const shadowGeo = new THREE.PlaneGeometry(5.05, 3.35)
       const shadowMat = new THREE.MeshBasicMaterial({
         color: 0x000000,
         transparent: true,
@@ -97,13 +96,13 @@ export default function Home() {
     })
 
     // ── Mouse tracking ──────────────────────────────────────────────────────
-    let targetX = 0
-    let targetY = 0
+    let targetX = 1.2
+    let targetY = 1.6
     const mouse = new THREE.Vector2()
 
     const onMouseMove = (e) => {
-      targetX = (e.clientX / window.innerWidth - 0.5) * 1.2
-      targetY = -(e.clientY / window.innerHeight - 0.5) * 0.7
+      targetX = 1.2 + (e.clientX / window.innerWidth - 0.5) * 0.6
+      targetY = 1.6 + -(e.clientY / window.innerHeight - 0.5) * 0.4
       mouse.x = (e.clientX / window.innerWidth) * 2 - 1
       mouse.y = -(e.clientY / window.innerHeight) * 2 + 1
     }
